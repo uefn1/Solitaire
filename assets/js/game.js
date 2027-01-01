@@ -11,7 +11,7 @@ function start(){let d=deck();for(let i=d.length-1;i>0;i--){const j=Math.floor(M
 function cardNode(card,where,index){
  const el=document.createElement('button');el.type='button';el.className='card'+(card.red?' red':'')+(card.up?'':' back');el.setAttribute('aria-label',card.up?card.name+card.suit:'伏せたカード');
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 250 350');svg.setAttribute('class','card-art');svg.setAttribute('aria-hidden','true');
- const use=document.createElementNS('http://www.w3.org/2000/svg','use');const suitCode=card.suit==='♠'?'spades':card.suit==='♥'?'hearts':card.suit==='♦'?'diamonds':'clubs';use.setAttribute('href','assets/cards.svg#'+(card.up?suitCode+'-'+card.name:'card-back'));svg.append(use);el.append(svg);
+ const use=document.createElementNS('http://www.w3.org/2000/svg','use');const suitCode=card.suit==='♠'?'spades':card.suit==='♥'?'hearts':card.suit==='♦'?'diamonds':'clubs';use.setAttribute('href','assets/images/cards.svg#'+(card.up?suitCode+'-'+card.name:'card-back'));svg.append(use);el.append(svg);
  el.addEventListener('click',e=>{e.stopPropagation();onCard(where,index)});return el
 }
 function render(){const st=$('stock');st.innerHTML='';if(stock.length){const b=cardNode({up:false},'stock',0);st.append(b)}else st.innerHTML='<span class="empty-mark">↻</span>';const wa=$('waste');wa.innerHTML='';if(waste.length)wa.append(cardNode(waste[waste.length-1],'waste',waste.length-1));for(let i=0;i<4;i++){const f=$('foundation'+i);f.innerHTML='';if(foundations[i].length)f.append(cardNode(foundations[i][foundations[i].length-1],'foundation'+i,foundations[i].length-1));else f.innerHTML='<span class="empty-mark">A</span>'}
