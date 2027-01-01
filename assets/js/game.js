@@ -34,7 +34,7 @@ function render(){
  columns.forEach((el,i)=>{
   el.innerHTML="";let y=0;
   state.tableau[i].forEach((card,j)=>{const node=makeCard(card,{type:"tableau",column:i,index:j});node.style.top=y+"px";node.style.zIndex=String(j+1);el.appendChild(node);y+=card.faceUp?31:22;});
-  el.style.height=Math.max(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--card-h"))||120,y+4)+"px";
+  el.style.height="calc(var(--card-h) + "+y+"px)";
  });
  movesEl.textContent=state.moves;remainingEl.textContent=state.stock.length;
  stateEl.textContent=won()?"クリア！":"プレイ中";
