@@ -5,16 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123f35">
 <title>Solitaire — Klondike</title>
-<style>
-:root{color-scheme:dark;--felt:#12604b;--felt2:#0c493a;--gold:#e6c77a;--ink:#18231f;--card:#fffdf6;--red:#c83e45;--black:#202b2a}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#187257 0%,var(--felt) 48%,var(--felt2) 100%);color:#f8f5e9;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px clamp(14px,4vw,48px);max-width:1100px;margin:auto}
-.brand{font-family:Georgia,serif;font-size:clamp(23px,4vw,32px);letter-spacing:.04em;color:#f5e7bd}.brand small{display:block;font:600 10px ui-sans-serif,system-ui;letter-spacing:.25em;color:#b9d4c5;margin-top:3px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}button{font:600 13px inherit;cursor:pointer;min-height:42px;border:1px solid #ffffff45;border-radius:10px;padding:0 14px;color:#f8f5e9;background:#ffffff12;transition:background .15s,border-color .15s}button:hover{background:#ffffff25;border-color:#ffffff80}button:focus-visible,.card:focus-visible{outline:3px solid #f5d98e;outline-offset:3px}
-main{max-width:1000px;margin:0 auto;padding:10px clamp(10px,3vw,28px) 34px}.top{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1.4vw,14px);align-items:start}.pile{position:relative;aspect-ratio:5/7;border-radius:9px;border:1px dashed #ffffff45;background:#ffffff0b;min-width:0}.pile.stock,.pile.waste,.pile.foundation{border-style:solid;border-color:#ffffff35;background:#ffffff0a}.pile-label{font-size:10px;color:#d0e1d6;text-align:center;margin-top:7px;letter-spacing:.06em}.card{position:absolute;left:0;top:0;width:100%;aspect-ratio:5/7;border-radius:8px;background:var(--card);color:var(--black);border:1px solid #d7d3c8;box-shadow:0 2px 5px #001b1438;user-select:none;touch-action:manipulation;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font-family:Georgia,serif}.card.red{color:var(--red)}.card.back{background:repeating-linear-gradient(45deg,#1c5270 0 5px,#e8e0c8 5px 7px,#1c5270 7px 12px);border:3px solid #f5f0df;color:transparent}.card .corner{font-size:clamp(12px,2.4vw,19px);line-height:.95;font-weight:bold}.card .corner span{display:block;font-size:.72em;text-align:center}.card .center{font-size:clamp(22px,5vw,40px);align-self:center;line-height:1}.card .bottom{transform:rotate(180deg);align-self:flex-end}.pile .card{height:auto}.tableau{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1.4vw,14px);margin-top:clamp(22px,4vw,38px);align-items:start}.column{position:relative;min-height:clamp(180px,34vw,420px);border-radius:9px;border:1px dashed #ffffff30;background:#ffffff05}.column .card{height:auto}.column .card.selected{outline:3px solid #f4d27b;outline-offset:1px;z-index:20}.column .card.movable:hover,.pile .card:hover{filter:brightness(1.04)}.selected{outline:3px solid #f4d27b;outline-offset:1px}.empty-mark{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff65;font-size:clamp(20px,4vw,30px);pointer-events:none}
-.status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 2px 0;color:#d7e5db;font-size:12px}.status strong{font-variant-numeric:tabular-nums;color:#f5e7bd}.hint{margin:12px 2px 0;text-align:center;color:#c0d8ca;font-size:12px;line-height:1.6}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#f7edcf;color:#1c3329;border-radius:12px;padding:11px 17px;font-weight:700;box-shadow:0 8px 30px #001b1466;transition:.2s;z-index:100}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:520px){header{padding-top:14px;padding-bottom:10px}.actions button{padding:0 10px;font-size:12px}.brand small{font-size:9px}.card{padding:3px 4px;border-radius:6px}.pile,.column{border-radius:6px}.top,.tableau{gap:5px}.status{font-size:11px}}
-</style>
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <header><div class="brand">SOLITAIRE<small>KLONDIKE · CLASSIC</small></div><div class="actions"><button id="undo" type="button" aria-label="一手戻す">↶ 戻す</button><button id="new" type="button">新しいゲーム</button></div></header>
@@ -34,38 +25,6 @@ main{max-width:1000px;margin:0 auto;padding:10px clamp(10px,3vw,28px) 34px}.top{
 <div class="status"><span>手数 <strong id="moves">0</strong></span><span>山札残り <strong id="remaining">24</strong></span><span id="state">プレイ中</span></div>
 <p class="hint">カードを選んでから移動先をタップ。赤と黒を交互に重ね、AからKまで組札を完成させましょう。</p>
 </main><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-(()=>{
-const suits=['♠','♥','♦','♣'],names=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-let stock=[],waste=[],foundations=[[],[],[],[]],columns=Array.from({length:7},()=>[]),selected=null,moves=0,history=[],toastTimer;
-const $=id=>document.getElementById(id),red=s=>s==='♥'||s==='♦';
-function deck(){return suits.flatMap((s,si)=>names.map((n,v)=>({suit:s,rank:v+1,name:n,red:red(s),id:si*13+v,up:false})))}
-function snapshot(){return JSON.stringify({stock,waste,foundations,columns,moves})}
-function save(){history.push(snapshot());if(history.length>150)history.shift()}
-function restore(s){const x=JSON.parse(s);({stock,waste,foundations,columns,moves}=x);selected=null;render()}
-function notify(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1700)}
-function start(){let d=deck();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}stock=d;waste=[];foundations=[[],[],[],[]];columns=Array.from({length:7},()=>[]);for(let c=0;c<7;c++){for(let k=0;k<=c;k++){const card=stock.pop();card.up=k===c;columns[c].push(card)}}moves=0;history=[];selected=null;render()}
-function cardNode(card,where,index){const el=document.createElement('button');el.type='button';el.className='card'+(card.red?' red':'')+(card.up?'':' back');el.setAttribute('aria-label',card.up?card.name+card.suit:'伏せたカード');if(card.up){el.innerHTML='<span class="corner">'+card.name+'<span>'+card.suit+'</span></span><span class="center">'+card.suit+'</span><span class="corner bottom">'+card.name+'<span>'+card.suit+'</span></span>'}el.addEventListener('click',e=>{e.stopPropagation();onCard(where,index)});return el}
-function render(){const st=$('stock');st.innerHTML='';if(stock.length){const b=cardNode({up:false},'stock',0);st.append(b)}else st.innerHTML='<span class="empty-mark">↻</span>';const wa=$('waste');wa.innerHTML='';if(waste.length)wa.append(cardNode(waste[waste.length-1],'waste',waste.length-1));for(let i=0;i<4;i++){const f=$('foundation'+i);f.innerHTML='';if(foundations[i].length)f.append(cardNode(foundations[i][foundations[i].length-1],'foundation'+i,foundations[i].length-1));else f.innerHTML='<span class="empty-mark">A</span>'}
-document.querySelectorAll('.column').forEach((el,i)=>{el.innerHTML='';const col=columns[i];if(!col.length)el.innerHTML='<span class="empty-mark">K</span>';col.forEach((card,j)=>{const n=cardNode(card,'column'+i,j);n.style.top=(j* (card.up?27:13))+'px';n.style.zIndex=j+1;if(selected&&selected.where==='column'+i&&j>=selected.index)n.classList.add('selected');el.append(n)})});
-$('moves').textContent=moves;$('remaining').textContent=stock.length;$('state').textContent=foundations.every(f=>f.length===13)?'クリア！':'プレイ中';$('undo').disabled=!history.length}
-function onCard(where,index){if(where==='stock')return;if(where.startsWith('foundation')){const f=+where.slice(-1);if(selected){moveToFoundation(f);return}if(foundations[f].length){selected={where,index:foundations[f].length-1};render()}return}
-const pile=where==='waste'?waste:columns[+where.slice(-1)];const card=pile[index];if(!card.up)return;
-if(selected){if(selected.where===where&&selected.index===index){selected=null;render();return}if(tryMove(where)){return}}
-if(where==='waste'||where.startsWith('column')){if(where.startsWith('column')&&index<columns[+where.slice(-1)].length-1){selected={where,index};render();return}selected={where,index};render()}}
-function selectedCards(){if(!selected)return[];if(selected.where==='waste')return waste.slice(-1);if(selected.where.startsWith('column'))return columns[+selected.where.slice(-1)].slice(selected.index);if(selected.where.startsWith('foundation'))return foundations[+selected.where.slice(-1)].slice(-1);return[]}
-function removeSelected(){let arr;if(selected.where==='waste')arr=waste;else if(selected.where.startsWith('column'))arr=columns[+selected.where.slice(-1)];else arr=foundations[+selected.where.slice(-1)];const out=arr.splice(selected.where==='waste'?arr.length-1:selected.index);if(selected.where.startsWith('column')&&arr.length)arr[arr.length-1].up=true;return out}
-function validTableau(cards,dest){if(!cards.length)return false;const top=dest[dest.length-1];return top?top.up&&top.rank===cards[0].rank+1&&top.red!==cards[0].red:cards[0].rank===13}
-function tryMove(where){if(!selected)return false;if(where==='waste'||where===selected.where)return false;let dest;if(where.startsWith('column')){const i=+where.slice(-1);dest=columns[i];const cards=selectedCards();if(!validTableau(cards,dest))return false;save();dest.push(...removeSelected());moves++;selected=null;render();return true}if(where.startsWith('foundation'))return moveToFoundation(+where.slice(-1));return false}
-function moveToFoundation(i){if(!selected)return false;const cards=selectedCards();if(cards.length!==1)return false;const card=cards[0],top=foundations[i].at(-1);if(top?(card.suit!==top.suit||card.rank!==top.rank+1):card.rank!==1)return false;save();foundations[i].push(...removeSelected());moves++;selected=null;render();return true}
-function draw(){if(stock.length){save();const c=stock.pop();c.up=true;waste.push(c);moves++}else if(waste.length){save();stock=waste.reverse();waste=[];stock.forEach(c=>c.up=false);moves++}selected=null;render()}
-$('stock').addEventListener('click',draw);$('stock').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();draw()}});
-document.querySelectorAll('.foundation').forEach(el=>el.addEventListener('click',()=>{if(selected)moveToFoundation(+el.dataset.foundation)}));
-document.querySelectorAll('.column').forEach(el=>el.addEventListener('click',()=>{if(selected)tryMove('column'+el.dataset.column)}));
-$('undo').addEventListener('click',()=>{if(history.length)restore(history.pop())});
-$('new').addEventListener('click',()=>{start();notify('新しいゲームを開始しました')});
-start();
-})();
-</script>
+<script src="assets/js/game.js" defer></script>
 </body>
 </html>
