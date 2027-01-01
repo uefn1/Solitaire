@@ -4,27 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123f35">
+<meta name="description" content="クラシックなクロンダイク・ソリティア">
 <title>Solitaire — Klondike</title>
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/game.js" defer></script>
 </head>
 <body>
-<header><div class="brand">SOLITAIRE<small>KLONDIKE · CLASSIC</small></div><div class="actions"><button id="undo" type="button" aria-label="一手戻す">↶ 戻す</button><button id="new" type="button">新しいゲーム</button></div></header>
-<main>
-<section class="top" aria-label="山札と組札">
-<div><div class="pile stock" id="stock" role="button" tabindex="0" aria-label="山札"><span class="empty-mark">↻</span></div><div class="pile-label">山札</div></div>
-<div><div class="pile waste" id="waste" aria-label="めくったカード"></div><div class="pile-label">手札</div></div>
-<div></div>
-<div class="pile foundation" id="foundation0" data-foundation="0" aria-label="組札 1"></div>
-<div class="pile foundation" id="foundation1" data-foundation="1" aria-label="組札 2"></div>
-<div class="pile foundation" id="foundation2" data-foundation="2" aria-label="組札 3"></div>
-<div class="pile foundation" id="foundation3" data-foundation="3" aria-label="組札 4"></div>
-</section>
-<section class="tableau" id="tableau" aria-label="場札">
-<div class="column" data-column="0"></div><div class="column" data-column="1"></div><div class="column" data-column="2"></div><div class="column" data-column="3"></div><div class="column" data-column="4"></div><div class="column" data-column="5"></div><div class="column" data-column="6"></div>
-</section>
-<div class="status"><span>手数 <strong id="moves">0</strong></span><span>山札残り <strong id="remaining">24</strong></span><span id="state">プレイ中</span></div>
-<p class="hint">カードを選んでから移動先をタップ。赤と黒を交互に重ね、AからKまで組札を完成させましょう。</p>
-</main><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/js/game.js" defer></script>
+<header class="app-header">
+  <a class="brand" href="./" aria-label="Solitaire ホーム"><span class="brand-mark">♠</span><span>SOLITAIRE<small>KLONDIKE · CLASSIC</small></span></a>
+  <nav class="toolbar" aria-label="ゲーム操作">
+    <button class="tool-button" id="undo" type="button" title="一手戻す">↶ <span>戻す</span></button>
+    <button class="tool-button primary" id="new" type="button">新しいゲーム</button>
+  </nav>
+</header>
+<main class="game-shell">
+  <section class="top-row" aria-label="山札と組札">
+    <div class="top-group">
+      <div class="slot-wrap"><div class="pile stock" id="stock" role="button" tabindex="0" aria-label="山札をめくる"></div><span class="slot-label">山札</span></div>
+      <div class="slot-wrap"><div class="pile waste" id="waste" aria-label="めくったカード"></div><span class="slot-label">手札</span></div>
+    </div>
+    <div class="top-spacer"></div>
+    <div class="foundation-group" aria-label="組札">
+      <div class="slot-wrap"><div class="pile foundation" data-foundation="0" aria-label="組札 1"></div><span class="slot-label">組札</span></div>
+      <div class="slot-wrap"><div class="pile foundation" data-foundation="1" aria-label="組札 2"></div></div>
+      <div class="slot-wrap"><div class="pile foundation" data-foundation="2" aria-label="組札 3"></div></div>
+      <div class="slot-wrap"><div class="pile foundation" data-foundation="3" aria-label="組札 4"></div></div>
+    </div>
+  </section>
+  <section class="tableau" id="tableau" aria-label="場札">
+    <div class="column" data-column="0"></div><div class="column" data-column="1"></div><div class="column" data-column="2"></div><div class="column" data-column="3"></div><div class="column" data-column="4"></div><div class="column" data-column="5"></div><div class="column" data-column="6"></div>
+  </section>
+  <footer class="game-footer">
+    <div class="stats"><span>手数 <strong id="moves">0</strong></span><span>山札残り <strong id="remaining">24</strong></span><span class="game-state" id="state">プレイ中</span></div>
+    <p class="hint">赤と黒を交互に重ねてKからAへ並べ、同じスートでAからKまで組札を完成させます。カードを選択して移動先をタップしてください。</p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
