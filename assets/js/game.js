@@ -55,17 +55,14 @@ function makeCard(card,where){
  return el;
 }
 function pipArt(card){
- const n=rankValue(card.rank);if(n===1)return '<div class="pip-field"><span style="grid-area:2/2/4/3;font-size:2.5em">'+card.suit+'</span></div>';
- let positions=[];
- const base=[[2,2],[1,1],[1,3],[3,1],[3,3],[1,2],[2,1],[2,3],[3,2],[4,2]];
- for(let i=0;i<n;i++){const p=base[i];positions.push('<span style="grid-area:'+p[0]+'/'+p[1]+'">'+card.suit+'</span>');}
- return '<div class="pip-field">'+positions.join("")+'</div>';
+ const n=rankValue(card.rank);
+ if(n===1)return '<div class="pip-field ace"><span class="pip ace-pip">'+card.suit+'</span></div>';
+ const layouts={2:[[1,2],[5,2]],3:[[1,2],[3,2],[5,2]],4:[[1,1],[1,3],[5,1],[5,3]],5:[[1,1],[1,3],[3,2],[5,1],[5,3]],6:[[1,1],[1,3],[3,1],[3,3],[5,1],[5,3]],7:[[1,1],[1,3],[2,2],[3,1],[3,3],[5,1],[5,3]],8:[[1,1],[1,3],[2,2],[3,1],[3,3],[4,2],[5,1],[5,3]],9:[[1,1],[1,3],[2,1],[2,3],[3,2],[4,1],[4,3],[5,1],[5,3]],10:[[1,1],[1,3],[2,1],[2,3],[3,1],[3,3],[4,1],[4,3],[5,1],[5,3]]};
+ const marks=layouts[n].map(([row,col])=>'<span class="pip'+(row>=4?' inverted':'')+'" style="grid-row:'+row+';grid-column:'+col+'">'+card.suit+'</span>');
+ return '<div class="pip-field">'+marks.join('')+'</div>';
 }
 function courtArt(card){
- const suitColor=RED.has(card.suit)?"#b32636":"#20374b";
- const hair=card.rank==="Q"?"#5a3a2c":"#302720";
- const crown=card.rank==="K"?"<path d='M-37 -48 L-30 -69 L-13 -54 L0 -76 L13 -54 L30 -69 L37 -48 Z' fill='#d5ad58' stroke='#77572b' stroke-width='3'/>":"<path d='M-34 -48 Q-42 -70 -23 -67 Q-10 -83 0 -64 Q14 -82 24 -65 Q42 -69 34 -48 Z' fill='#d5ad58' stroke='#77572b' stroke-width='3'/>";
- return '<div class="court-art"><svg viewBox="0 0 100 150" role="img" aria-label="'+card.rank+' '+card.suit+'"><rect x="3" y="3" width="94" height="144" rx="5" fill="#f4ead2" stroke="'+suitColor+'" stroke-width="2"/><path d="M9 9H91V141H9Z" fill="none" stroke="#b5965d"/><g transform="translate(50 76)"><path d="M-39 65 Q-42 20 -25 4 L-18 -4 H18 L25 4 Q42 20 39 65Z" fill="'+suitColor+'" stroke="#312a26" stroke-width="2"/><path d="M-18 -2 L0 31 L18 -2 L12 53 H-12Z" fill="#eee0bd" stroke="#987b4d" stroke-width="2"/><path d="M-17 -46 Q-22 -25 -17 -8 Q-12 10 0 12 Q12 10 17 -8 Q22 -25 17 -46Z" fill="#e6b98e" stroke="#624a3c" stroke-width="2"/><path d="M-18 -28 Q-23 -57 0 -59 Q23 -57 18 -28 L13 -37 Q0 -45 -13 -37Z" fill="'+hair+'"/>'+crown+'<path d="M-11 -20H-4 M4 -20H11" stroke="#392a25" stroke-width="2" stroke-linecap="round"/><path d="M-6 -4Q0 1 6 -4" fill="none" stroke="#8d4740" stroke-width="2"/><path d="M-29 17L-39 48 M29 17L39 48" stroke="#d5ad58" stroke-width="4"/><path d="M-6 28L0 39L6 28" fill="none" stroke="'+suitColor+'" stroke-width="3"/></g><text x="50" y="137" text-anchor="middle" font-size="8" font-family="Georgia" fill="'+suitColor+'">ROYAL COURT</text></svg></div>';
+ return '<div class="court-art '+(RED.has(card.suit)?'royal-red':'royal-black')+'"><span class="royal-rule"></span><span class="royal-suit">'+card.suit+'</span><span class="royal-rank">'+card.rank+'</span><span class="royal-rule"></span></div>';
 }
 function stockAction(){
  if(state.stock.length){snapshot();const card=state.stock.pop();card.faceUp=true;state.waste.push(card);state.moves++;selected=null;render();return;}
